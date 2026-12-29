@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="自主刷题练习网页">
-  <title>调饮师刷题</title>
+  <title>自主刷题</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
     <header class="topbar">
       <div>
         <p class="eyebrow">PRACTICE MODE</p>
-        <h1>调饮师刷题</h1>
+        <h1>自主刷题</h1>
       </div>
       <div class="progress" id="progress" aria-live="polite">准备开始</div>
     </header>
@@ -20,19 +20,21 @@
     <section class="question-card" aria-live="polite">
       <div class="question-meta">
         <span id="question-number">QUESTION 01</span>
-        <span class="question-type">单项选择题</span>
+        <span class="question-type" id="question-type">单选题</span>
       </div>
       <h2 id="question-text">正在载入题目……</h2>
       <div class="options" id="options"></div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
       <div class="actions" id="actions" hidden>
-        <button class="next-button" id="next-button" type="button">下一题 <span aria-hidden="true">→</span></button>
+        <button class="submit-button" id="submit-button" type="button" hidden>提交答案</button>
+        <button class="next-button" id="next-button" type="button" hidden>下一题 <span aria-hidden="true">→</span></button>
       </div>
     </section>
 
     <footer>每道题作答后查看答案，再进入下一题。</footer>
   </main>
   <script src="questions.js"></script>
+  <script src="multiple-questions.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

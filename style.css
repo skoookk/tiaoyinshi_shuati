@@ -23,6 +23,8 @@ h2 { margin: 30px 0 26px; font-size: clamp(19px, 3vw, 24px); line-height: 1.65; 
 .option:focus-visible, .next-button:focus-visible { outline: 3px solid #b6c8aa; outline-offset: 3px; }
 .option:disabled { cursor: default; opacity: 1; }
 .option-letter { flex: 0 0 27px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 8px; background: #f1f3ef; color: #667260; font-size: 12px; font-weight: 700; }
+.option.selected { border-color: #829b76; background: #f2f7ef; }
+.option.selected .option-letter { background: #e2eddb; color: #496443; }
 .option.correct { border-color: #32945a; background: #eff9f1; }
 .option.correct .option-letter { background: #d7efde; color: #176b38; }
 .option.wrong { border-color: #d85a5a; background: #fff1f0; }
@@ -30,7 +32,10 @@ h2 { margin: 30px 0 26px; font-size: clamp(19px, 3vw, 24px); line-height: 1.65; 
 .feedback { min-height: 26px; margin-top: 20px; color: #687265; font-size: 14px; line-height: 1.6; }
 .feedback .correct-text { color: #218348; font-weight: 700; }
 .feedback .wrong-text { color: #c23f3f; font-weight: 700; }
-.actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+.submit-button { border: 1px solid #d9e1d4; border-radius: 11px; padding: 13px 19px; background: #f0f4ed; color: #344b36; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.submit-button:hover:not(:disabled) { background: #e4eddf; }
+.submit-button:disabled { opacity: .5; cursor: not-allowed; }
 .next-button { border: 0; border-radius: 11px; padding: 13px 19px; background: #263c2b; color: white; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .next-button:hover { background: #38533d; }
 footer { margin-top: 22px; color: #899184; text-align: center; font-size: 12px; }
