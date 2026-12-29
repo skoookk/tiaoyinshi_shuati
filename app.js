@@ -18,7 +18,8 @@ let completedCount = 0;
 // 两个独立题库合并成同一抽题队列；每轮所有题目各出现一次，再重新洗牌。
 const allQuestions = [
   ...(Array.isArray(questionBank) ? questionBank.map((question, index) => ({ ...question, type: "single", bankIndex: index })) : []),
-  ...(Array.isArray(multipleQuestionBank) ? multipleQuestionBank.map((question, index) => ({ ...question, type: "multiple", bankIndex: index })) : [])
+  ...(Array.isArray(multipleQuestionBank) ? multipleQuestionBank.map((question, index) => ({ ...question, type: "multiple", bankIndex: index })) : []),
+  ...(Array.isArray(trueFalseQuestionBank) ? trueFalseQuestionBank.map((question, index) => ({ ...question, type: "truefalse", bankIndex: index })) : [])
 ];
 
 function refillQuestionQueue() {
@@ -31,7 +32,7 @@ function refillQuestionQueue() {
 
 function loadNextQuestion() {
   if (allQuestions.length === 0) {
-    questionText.textContent = "题库暂时没有题目，请检查 questions.js 和 multiple-questions.js。";
+    questionText.textContent = "题库暂时没有题目，请检查题库文件是否正确加载。";
     optionsContainer.innerHTML = "";
     progress.textContent = "0 道题";
     return;
@@ -44,7 +45,7 @@ function loadNextQuestion() {
 
   questionNumber.textContent = `QUESTION ${String(completedCount + 1).padStart(2, "0")}`;
   progress.textContent = `本轮已完成 ${completedCount % allQuestions.length} / ${allQuestions.length} 题`;
-  questionType.textContent = currentQuestion.type === "multiple" ? "多选题" : "单选题";
+  questionType.textContent = currentQuestion.type === "multiple" ? "多选题" : currentQuestion.type === "truefalse" ? "判断题" : "单选题";
   questionText.textContent = currentQuestion.question;
   feedback.textContent = "";
   actions.hidden = true;
@@ -52,15 +53,17 @@ function loadNextQuestion() {
   nextButton.hidden = true;
   optionsContainer.innerHTML = "";
 
-  currentQuestion.options.forEach((optionText, index) => {
+  const displayedOptions = currentQuestion.type === "truefalse" ? ["对", "错"] : currentQuestion.options;
+  displayedOptions.forEach((optionText, index) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "option";
     button.setAttribute("aria-pressed", "false");
-    button.innerHTML = `<span class="option-letter">${letters[index]}</span><span class="option-text"></span>`;
+    const optionMarker = currentQuestion.type === "truefalse" ? (index === 0 ? "✔" : "✘") : letters[index];
+    button.innerHTML = `<span class="option-letter">${optionMarker}</span><span class="option-text"></span>`;
     button.querySelector(".option-text").textContent = optionText;
     button.addEventListener("click", () => {
-      if (currentQuestion.type === "single") selectSingleAnswer(index);
+      if (currentQuestion.type === "single" || currentQuestion.type === "truefalse") selectSingleAnswer(index);
       else toggleMultipleAnswer(index, button);
     });
     optionsContainer.appendChild(button);
@@ -74,20 +77,26 @@ function loadNextQuestion() {
 function selectSingleAnswer(selectedIndex) {
   if (answered) return;
   answered = true;
+  const correctIndex = currentQuestion.type === "truefalse"
+    ? (currentQuestion.answer ? 0 : 1)
+    : currentQuestion.answer;
+  const displayedOptions = currentQuestion.type === "truefalse" ? ["对", "错"] : currentQuestion.options;
   const optionButtons = [...optionsContainer.querySelectorAll(".option")];
   optionButtons.forEach((button, index) => {
     button.disabled = true;
-    if (index === currentQuestion.answer) button.classList.add("correct");
-    if (index === selectedIndex && selectedIndex !== currentQuestion.answer) button.classList.add("wrong");
+    if (index === correctIndex) button.classList.add("correct");
+    if (index === selectedIndex && selectedIndex !== correctIndex) button.classList.add("wrong");
   });
 
-  const isCorrect = selectedIndex === currentQuestion.answer;
-  const correctLetter = letters[currentQuestion.answer];
+  const isCorrect = selectedIndex === correctIndex;
+  const correctLabel = currentQuestion.type === "truefalse"
+    ? displayedOptions[correctIndex]
+    : `${letters[correctIndex]}. ${displayedOptions[correctIndex]}`;
   const explanation = currentQuestion.explanation ? ` ${currentQuestion.explanation}` : "";
   if (isCorrect) {
     feedback.innerHTML = `<span class="correct-text">回答正确！</span>${escapeHtml(explanation)}`;
   } else {
-    feedback.innerHTML = `<span class="wrong-text">回答错误。</span> 正确答案：<span class="correct-text">${correctLetter}. ${escapeHtml(currentQuestion.options[currentQuestion.answer])}</span>${escapeHtml(explanation)}`;
+    feedback.innerHTML = `<span class="wrong-text">回答错误。</span> 正确答案：<span class="correct-text">${escapeHtml(correctLabel)}</span>${escapeHtml(explanation)}`;
   }
   finishQuestion();
 }
